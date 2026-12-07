@@ -1,13 +1,15 @@
 <?php
 
-use Carbon_Fields\Field;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Register a custom post type called "MKGD".
  *
  * @see get_post_type_labels() for label keys.
  */
-function wpdocs_codex_book_init()
+function mkgd_register_post_type()
 {
     $labels = array(
         'name' => _x('MK-GD', 'Post type general name', 'mkgd'),
@@ -39,6 +41,7 @@ function wpdocs_codex_book_init()
     $args = array(
         'labels' => $labels,
         'public' => true,
+        'show_in_rest' => true,
         'publicly_queryable' => true,
         'show_ui' => true,
         'show_in_menu' => true,
@@ -55,7 +58,7 @@ function wpdocs_codex_book_init()
     register_post_type('mkgd', $args);
 }
 
-add_action('init', 'wpdocs_codex_book_init');
+add_action('init', 'mkgd_register_post_type');
 
 
 add_action('cmb2_admin_init', 'mkgd_register_metabox');
@@ -70,14 +73,14 @@ function mkgd_register_metabox()
      */
     $mkgd_fields = new_cmb2_box(array(
         'id' => $prefix . 'metabox',
-        'title' => esc_html__('Google Maps Settings', 'cmb2'),
+        'title' => esc_html__('Google Maps Settings', 'mkgd'),
         'object_types' => array('mkgd'), // Post type
     ));
 
 
     $mkgd_fields->add_field(array(
-        'name' => esc_html__('Origin', 'cmb2'),
-        'desc' => esc_html__('Default origin for Google map', 'cmb2'),
+        'name' => esc_html__('Origin', 'mkgd'),
+        'desc' => esc_html__('Default origin for Google map', 'mkgd'),
         'id' => $prefix . 'origin',
         'type' => 'text_medium',
         'options' => array(
@@ -86,49 +89,49 @@ function mkgd_register_metabox()
     ));
 
     $mkgd_fields->add_field(array(
-        'name' => esc_html__('Destination', 'cmb2'),
-        'desc' => esc_html__('Default destination for Google map', 'cmb2'),
+        'name' => esc_html__('Destination', 'mkgd'),
+        'desc' => esc_html__('Default destination for Google map', 'mkgd'),
         'id' => $prefix . 'destination',
         'type' => 'text_medium',
     ));
 
 
     $mkgd_fields->add_field(array(
-        'name' => esc_html__('Unit System', 'cmb2'),
-        'desc' => esc_html__('Default unit system for Google map', 'cmb2'),
+        'name' => esc_html__('Unit System', 'mkgd'),
+        'desc' => esc_html__('Default unit system for Google map', 'mkgd'),
         'id' => $prefix . 'unit_system',
         'type' => 'select',
         'default' => 'metric',
         'options' => array(
-            'metric' => __('Metric', 'cmb2'),
-            'imperial' => __('Imperial', 'cmb2'),
+            'metric' => __('Metric', 'mkgd'),
+            'imperial' => __('Imperial', 'mkgd'),
         ),
     ));
 
     $mkgd_fields->add_field(array(
-        'name' => esc_html__('Map width', 'cmb2'),
-        'desc' => esc_html__('Default width for Google map', 'cmb2'),
+        'name' => esc_html__('Map width', 'mkgd'),
+        'desc' => esc_html__('Default width for Google map', 'mkgd'),
         'id' => $prefix . 'width',
         'type' => 'text_medium',
     ));
 
     $mkgd_fields->add_field(array(
-        'name' => esc_html__('Map Height', 'cmb2'),
-        'desc' => esc_html__('Default height for Google map', 'cmb2'),
+        'name' => esc_html__('Map Height', 'mkgd'),
+        'desc' => esc_html__('Default height for Google map', 'mkgd'),
         'id' => $prefix . 'height',
         'type' => 'text_medium',
     ));
 
     $mkgd_fields->add_field(array(
-        'name' => esc_html__('Hide Origin', 'cmb2'),
-        'desc' => esc_html__('Hide origin on Google map', 'cmb2'),
+        'name' => esc_html__('Hide Origin', 'mkgd'),
+        'desc' => esc_html__('Hide origin on Google map', 'mkgd'),
         'id' => $prefix . 'hide_origin',
         'type' => 'checkbox',
     ));
 
     $mkgd_fields->add_field(array(
-        'name' => esc_html__('Hide Destination', 'cmb2'),
-        'desc' => esc_html__('Hide destination on Google map', 'cmb2'),
+        'name' => esc_html__('Hide Destination', 'mkgd'),
+        'desc' => esc_html__('Hide destination on Google map', 'mkgd'),
         'id' => $prefix . 'hide_destination',
         'type' => 'checkbox',
     ));
@@ -151,9 +154,9 @@ function mkgd_side_metabox()
 
     // Get the current ID
     if ( isset( $_GET['post'] ) && !is_array( $_GET['post'] ) ) {
-        $post_id = $_GET['post'];
+        $post_id = absint( $_GET['post'] );
     } elseif ( isset( $_POST['post_ID'])  ) {
-        $post_id = $_POST['post_ID'];
+        $post_id = absint( $_POST['post_ID'] );
     }
 
     /**
@@ -161,15 +164,15 @@ function mkgd_side_metabox()
      */
     $mkgd_side_meta_fields = new_cmb2_box(array(
         'id' => $prefix . 'side-metabox',
-        'title' => esc_html__('MKGD Shortcode', 'cmb2'),
+        'title' => esc_html__('MKGD Shortcode', 'mkgd'),
         'context' => 'side',
         'priority' => 'low',
         'object_types' => array('mkgd'), // Post type
     ));
 
     $mkgd_side_meta_fields->add_field(array(
-        'name' => esc_html__('[MKGD id="'.$post_id.'"]', 'cmb2'),
-        'desc' => esc_html__('Use this shorcode in posts/pages', 'cmb2'),
+        'name' => esc_html__('[MKGD id="'.$post_id.'"]', 'mkgd'),
+        'desc' => esc_html__('Use this shortcode in posts/pages', 'mkgd'),
         'id' => $prefix . 'sc',
         'type' => 'title',
     ));
@@ -184,26 +187,16 @@ function mkgd_donation_metabox()
 {
     $prefix = "mkgd_";
 
-    $post_id = 0;
-
-    // Get the current ID
-    if ( isset( $_GET['post'] ) && !is_array( $_GET['post'] ) ) {
-        $post_id = $_GET['post'];
-    } elseif ( isset( $_POST['post_ID'])  ) {
-        $post_id = $_POST['post_ID'];
-    }
-
-    
     $mkgd_side_meta_fields = new_cmb2_box(array(
         'id' => $prefix . 'donation-metabox',
-        'title' => esc_html__('DONATE', 'cmb2'),
+        'title' => esc_html__('DONATE', 'mkgd'),
         'context' => 'side',
         'priority' => 'low',
         'object_types' => array('mkgd'), // Post type
     ));
 
     $mkgd_side_meta_fields->add_field(array(
-        'name' => esc_html__('If you like the plugin, you can buy me a beer !!!', 'cmb2'),
+        'name' => esc_html__('If you like the plugin, you can buy me a beer !!!', 'mkgd'),
         'desc' => '<a href="https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=7N283YV4KLEQ2" title="Donate" target="_blank"><img src="https://www.paypalobjects.com/en_GB/i/btn/btn_donateCC_LG.gif" alt="Donate" title="Donate" /></a>',        
         'id' => $prefix . 'donate',
         'type' => 'title',
@@ -229,9 +222,9 @@ function mkgd_settings_page()
      */
     $mkgd_settings = new_cmb2_box(array(
         'id' => $prefix . 'settings_page',
-        'title' => esc_html__('MKGD Settings', 'cmb2'),
+        'title' => esc_html__('MKGD Settings', 'mkgd'),
         'object_types' => array('options-page'),
-        'menu_title' => esc_html__('Settings', 'cmb2'),
+        'menu_title' => esc_html__('Settings', 'mkgd'),
         'parent_slug' => 'edit.php?post_type=mkgd',
         'option_key' => $prefix . 'settings', // The option key and admin menu page slug.
         'save_button'     => esc_html__( 'Save', 'cmb2' ),
@@ -239,104 +232,111 @@ function mkgd_settings_page()
     ));
 
     $mkgd_settings->add_field(array(
-        'name' => esc_html__('Google Maps API Key', 'cmb2'),
-        'desc' => esc_html__('Add you Google Maps API key', 'cmb2'),
+        'name' => esc_html__('Google Maps API Key', 'mkgd'),
+        'desc' => esc_html__('Add your Google Maps API key', 'mkgd'),
         'id' => $prefix . 'gmaps_api_key',
         'type' => 'text',
     ));
 
     $mkgd_settings->add_field(array(
-        'name' => esc_html__('Language', 'cmb2'),
-        'desc' => esc_html__('Default language for Google map', 'cmb2'),
+        'name' => esc_html__('Google Map ID', 'mkgd'),
+        'desc' => esc_html__('Optional. Create one in Google Cloud under Map Management. Google\'s DEMO_MAP_ID is used when empty; set your own for live sites.', 'mkgd'),
+        'id' => $prefix . 'map_id',
+        'type' => 'text',
+    ));
+
+    $mkgd_settings->add_field(array(
+        'name' => esc_html__('Language', 'mkgd'),
+        'desc' => esc_html__('Default language for Google map', 'mkgd'),
         'id' => $prefix . 'language',
         'type' => 'select',
         'default' => 'en',
         'options' => array(
-            'af' => __('Afrikaans', 'cmb2'),
-            'sq' => __('Albanian', 'cmb2'),
-            'am' => __('Amharic', 'cmb2'),
-            'ar' => __('Arabic', 'cmb2'),
-            'hy' => __('Armenian', 'cmb2'),
-            'az' => __('Azerbaijani', 'cmb2'),
-            'eu' => __('Basque', 'cmb2'),
-            'be' => __('Belarusian', 'cmb2'),
-            'bn' => __('Bengali', 'cmb2'),
-            'bs' => __('Bosnian', 'cmb2'),
-            'bg' => __('Bulgarian', 'cmb2'),
-            'my' => __('Burmese', 'cmb2'),
-            'ca' => __('Catalan', 'cmb2'),
-            'zh' => __('Chinese', 'cmb2'),
-            'zh-CN' => __('Chinese (Simplified)', 'cmb2'),
-            'zh-HK' => __('Chinese (Hong Kong)', 'cmb2'),
-            'zh-TW' => __('Chinese (Traditional)', 'cmb2'),
-            'hr' => __('Croatian', 'cmb2'),
-            'cs' => __('Czech', 'cmb2'),
-            'da' => __('Danish', 'cmb2'),
-            'nl' => __('Dutch', 'cmb2'),
-            'en' => __('English', 'cmb2'),
-            'en-AU' => __('English (Australian)', 'cmb2'),
-            'en-GB' => __('English (Great Britain)', 'cmb2'),
-            'et' => __('Estonian', 'cmb2'),
-            'fa' => __('Farsi', 'cmb2'),
-            'fi' => __('Finnish', 'cmb2'),
-            'fil' => __('Filipino', 'cmb2'),
-            'fr' => __('French', 'cmb2'),
-            'fr-CA' => __('French (Canada)', 'cmb2'),
-            'gl' => __('Galician', 'cmb2'),
-            'ka' => __('Georgian', 'cmb2'),
-            'de' => __('German', 'cmb2'),
-            'el' => __('Greek', 'cmb2'),
-            'gu' => __('Gujarati', 'cmb2'),
-            'iw' => __('Hebrew', 'cmb2'),
-            'hi' => __('Hindi', 'cmb2'),
-            'hu' => __('Hungarian', 'cmb2'),
-            'is' => __('Icelandic', 'cmb2'),
-            'id' => __('Indonesian', 'cmb2'),
-            'it' => __('Italian', 'cmb2'),
-            'ja' => __('Japanese', 'cmb2'),
-            'kn' => __('Kannada', 'cmb2'),
-            'kk' => __('Kazakh', 'cmb2'),
-            'km' => __('Khmer', 'cmb2'),
-            'ko' => __('Korean', 'cmb2'),
-            'ky' => __('Kyrgyz', 'cmb2'),
-            'lo' => __('Lao', 'cmb2'),
-            'lv' => __('Latvian', 'cmb2'),
-            'lt' => __('Lithuanian', 'cmb2'),
-            'mk' => __('Macedonian', 'cmb2'),
-            'ms' => __('Malay', 'cmb2'),
-            'ml' => __('Malayalam', 'cmb2'),
-            'mr' => __('Marathi', 'cmb2'),
-            'mn' => __('Mongolian', 'cmb2'),
-            'ne' => __('Nepali', 'cmb2'),
-            'no' => __('Norwegian', 'cmb2'),
-            'pl' => __('Polish', 'cmb2'),
-            'pt' => __('Portuguese', 'cmb2'),
-            'pt-BR' => __('Portuguese (Brazil)', 'cmb2'),
-            'pt-PT' => __('Portuguese (Portugal)', 'cmb2'),
-            'pa' => __('Punjabi', 'cmb2'),
-            'ro' => __('Romanian', 'cmb2'),
-            'ru' => __('Russian', 'cmb2'),
-            'sr' => __('Serbian', 'cmb2'),
-            'si' => __('Sinhalese', 'cmb2'),
-            'sk' => __('Slovak', 'cmb2'),
-            'sl' => __('Slovenian', 'cmb2'),
-            'es' => __('Spanish', 'cmb2'),
-            'es-419' => __('Spanish (Latin America)', 'cmb2'),
-            'sw' => __('Swahili', 'cmb2'),
-            'sv' => __('Swedish', 'cmb2'),
-            'ta' => __('Tamil', 'cmb2'),
-            'te' => __('Telugu', 'cmb2'),
-            'th' => __('Thai', 'cmb2'),
-            'tr' => __('Turkish', 'cmb2'),
-            'uk' => __('Ukrainian', 'cmb2'),
-            'ur' => __('Urdu', 'cmb2'),
-            'uz' => __('Uzbek', 'cmb2'),
-            'vi' => __('Vietnamese', 'cmb2'),
-            'zu' => __('Zulu', 'cmb2'),
+            'af' => __('Afrikaans', 'mkgd'),
+            'sq' => __('Albanian', 'mkgd'),
+            'am' => __('Amharic', 'mkgd'),
+            'ar' => __('Arabic', 'mkgd'),
+            'hy' => __('Armenian', 'mkgd'),
+            'az' => __('Azerbaijani', 'mkgd'),
+            'eu' => __('Basque', 'mkgd'),
+            'be' => __('Belarusian', 'mkgd'),
+            'bn' => __('Bengali', 'mkgd'),
+            'bs' => __('Bosnian', 'mkgd'),
+            'bg' => __('Bulgarian', 'mkgd'),
+            'my' => __('Burmese', 'mkgd'),
+            'ca' => __('Catalan', 'mkgd'),
+            'zh' => __('Chinese', 'mkgd'),
+            'zh-CN' => __('Chinese (Simplified)', 'mkgd'),
+            'zh-HK' => __('Chinese (Hong Kong)', 'mkgd'),
+            'zh-TW' => __('Chinese (Traditional)', 'mkgd'),
+            'hr' => __('Croatian', 'mkgd'),
+            'cs' => __('Czech', 'mkgd'),
+            'da' => __('Danish', 'mkgd'),
+            'nl' => __('Dutch', 'mkgd'),
+            'en' => __('English', 'mkgd'),
+            'en-AU' => __('English (Australian)', 'mkgd'),
+            'en-GB' => __('English (Great Britain)', 'mkgd'),
+            'et' => __('Estonian', 'mkgd'),
+            'fa' => __('Farsi', 'mkgd'),
+            'fi' => __('Finnish', 'mkgd'),
+            'fil' => __('Filipino', 'mkgd'),
+            'fr' => __('French', 'mkgd'),
+            'fr-CA' => __('French (Canada)', 'mkgd'),
+            'gl' => __('Galician', 'mkgd'),
+            'ka' => __('Georgian', 'mkgd'),
+            'de' => __('German', 'mkgd'),
+            'el' => __('Greek', 'mkgd'),
+            'gu' => __('Gujarati', 'mkgd'),
+            'iw' => __('Hebrew', 'mkgd'),
+            'hi' => __('Hindi', 'mkgd'),
+            'hu' => __('Hungarian', 'mkgd'),
+            'is' => __('Icelandic', 'mkgd'),
+            'id' => __('Indonesian', 'mkgd'),
+            'it' => __('Italian', 'mkgd'),
+            'ja' => __('Japanese', 'mkgd'),
+            'kn' => __('Kannada', 'mkgd'),
+            'kk' => __('Kazakh', 'mkgd'),
+            'km' => __('Khmer', 'mkgd'),
+            'ko' => __('Korean', 'mkgd'),
+            'ky' => __('Kyrgyz', 'mkgd'),
+            'lo' => __('Lao', 'mkgd'),
+            'lv' => __('Latvian', 'mkgd'),
+            'lt' => __('Lithuanian', 'mkgd'),
+            'mk' => __('Macedonian', 'mkgd'),
+            'ms' => __('Malay', 'mkgd'),
+            'ml' => __('Malayalam', 'mkgd'),
+            'mr' => __('Marathi', 'mkgd'),
+            'mn' => __('Mongolian', 'mkgd'),
+            'ne' => __('Nepali', 'mkgd'),
+            'no' => __('Norwegian', 'mkgd'),
+            'pl' => __('Polish', 'mkgd'),
+            'pt' => __('Portuguese', 'mkgd'),
+            'pt-BR' => __('Portuguese (Brazil)', 'mkgd'),
+            'pt-PT' => __('Portuguese (Portugal)', 'mkgd'),
+            'pa' => __('Punjabi', 'mkgd'),
+            'ro' => __('Romanian', 'mkgd'),
+            'ru' => __('Russian', 'mkgd'),
+            'sr' => __('Serbian', 'mkgd'),
+            'si' => __('Sinhalese', 'mkgd'),
+            'sk' => __('Slovak', 'mkgd'),
+            'sl' => __('Slovenian', 'mkgd'),
+            'es' => __('Spanish', 'mkgd'),
+            'es-419' => __('Spanish (Latin America)', 'mkgd'),
+            'sw' => __('Swahili', 'mkgd'),
+            'sv' => __('Swedish', 'mkgd'),
+            'ta' => __('Tamil', 'mkgd'),
+            'te' => __('Telugu', 'mkgd'),
+            'th' => __('Thai', 'mkgd'),
+            'tr' => __('Turkish', 'mkgd'),
+            'uk' => __('Ukrainian', 'mkgd'),
+            'ur' => __('Urdu', 'mkgd'),
+            'uz' => __('Uzbek', 'mkgd'),
+            'vi' => __('Vietnamese', 'mkgd'),
+            'zu' => __('Zulu', 'mkgd'),
         ),
     ));
     /*$mkgd_settings->add_field(array(
-        'name' => '',//esc_html__('If you like the plugin, you can buy me a beer', 'cmb2'),
+        'name' => '',//esc_html__('If you like the plugin, you can buy me a beer', 'mkgd'),
         'desc' => '<a href="https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=7N283YV4KLEQ2" title="Donate" target="_blank"><img src="https://www.paypalobjects.com/en_GB/i/btn/btn_donateCC_LG.gif" alt="Donate" title="Donate" /></a>',
         'id' => $prefix . 's',
         'type' => 'title',

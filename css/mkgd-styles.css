@@ -40,3 +40,7 @@
 
 
 }   
+
+.mkgd-wrap gmp-place-autocomplete{display: block; max-width: 400px; margin-bottom: 10px;}
+.mkgd-wrap .mkgdDirections ol{padding-left: 25px;}
+.mkgd-wrap .mkgdDirections li{margin-bottom: 8px;}

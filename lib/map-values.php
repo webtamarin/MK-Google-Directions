@@ -1,21 +1,15 @@
 <?php
-// Get all Map values
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
-function get_map_values($mapID)
-{
-    $values = (object) array(
-        'id' => $mapID,
-        'origin' => get_post_meta($mapID, 'mkgd_origin', true ),
-        'destination' => get_post_meta($mapID, 'mkgd_destination', true ),
-        'lang' => get_post_meta($mapID, 'mkgd_language', true ),
-        'unit_system' => get_post_meta($mapID, 'mkgd_unit_system', true ),
-        'width' => get_post_meta($mapID, 'mkgd_width', true ),
-        'height' => get_post_meta($mapID, 'mkgd_height', true ),
-        'hide_origin' => get_post_meta($mapID, 'mkgd_hide_origin', true ),
-        'hide_destination' => get_post_meta($mapID, 'mkgd_hide_destination', true ),
-    );
+// Get all map values.
+function mkgd_get_map_values( $post_id ) {
+	$values = array( 'id' => $post_id );
 
-    
+	foreach ( array( 'origin', 'destination', 'unit_system', 'width', 'height', 'hide_origin', 'hide_destination' ) as $key ) {
+		$values[ $key ] = get_post_meta( $post_id, 'mkgd_' . $key, true );
+	}
 
-    return $values;
+	return (object) $values;
 }

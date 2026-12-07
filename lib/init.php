@@ -1,22 +1,22 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
-require_once "mkgd-post-type.php";
-
-require_once 'map-values.php';
-
+require_once __DIR__ . '/mkgd-post-type.php';
+require_once __DIR__ . '/map-values.php';
 
 /**
- * Enqueue a script in the WordPress admin on plugin add new or edit page.
+ * Load address autocomplete on the map edit screen only.
  *
- * @param int $hook Hook suffix for the current admin page.
+ * @param string $hook Hook suffix for the current admin page.
  */
 function mkgd_enqueue_admin_script( $hook ) {
-    $gmap_key = cmb2_get_option('mkgd_settings', 'mkgd_gmaps_api_key');
-    if ( 'post.php' == $hook || 'post-new.php' == $hook ) {    
-        wp_enqueue_script( 'mkgd_google_places', 'https://maps.googleapis.com/maps/api/js?v=3.exp&sensor=false&libraries=places&key='.$gmap_key, array(), '1.0' );
-        wp_enqueue_script( 'mkgd_admin_script', plugin_dir_url( __FILE__ ) . 'js/mkgd-admin.js', array('jquery'), '1.0' );
-    }else{
-        return;
-    }
+	if ( ( 'post.php' !== $hook && 'post-new.php' !== $hook ) || 'mkgd' !== get_current_screen()->post_type ) {
+		return;
+	}
+
+	wp_enqueue_script( 'mkgd-admin', plugin_dir_url( __FILE__ ) . 'js/mkgd-admin.js', array(), MKGD_VERSION, true );
+	wp_enqueue_script( 'mkgd-admin-maps', mkgd_maps_api_url( 'mkgdAdminInit' ), array( 'mkgd-admin' ), null, true );
 }
 add_action( 'admin_enqueue_scripts', 'mkgd_enqueue_admin_script' );
